@@ -23,6 +23,7 @@
     <PackageVersion Include="Sentry.AspNetCore" Version="7.0.1" />
     <PackageVersion Include="SoapCore" Version="1.1.0.31" />
     <PackageVersion Include="TransactionProcessing.Shared" Version="2026.11.7" />
+    <PackageVersion Include="TransactionProcessing.CertificateDefaults" Version="2026.11.8" />
     <PackageVersion Include="TransactionProcessing.Shared.Logger" Version="2026.11.7" />
     <PackageVersion Include="TransactionProcessing.UnionResults" Version="2026.11.7" />
     <PackageVersion Include="TransactionProcessing.UnionResults.AspNetCore" Version="2026.11.7" />
