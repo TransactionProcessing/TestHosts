@@ -30,6 +30,7 @@
     <PackageReference Include="NuGet.Protocol" />
     <PackageReference Include="Sentry.AspNetCore" />
     <PackageReference Include="TransactionProcessing.Shared" />
+    <PackageReference Include="TransactionProcessing.CertificateDefaults" />
     <PackageReference Include="TransactionProcessing.Shared.Logger" />
     <PackageReference Include="TransactionProcessing.UnionResults" />
     <PackageReference Include="TransactionProcessing.UnionResults.AspNetCore" />
