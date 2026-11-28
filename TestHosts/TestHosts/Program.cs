@@ -1,5 +1,6 @@
 
 using CoreWCF;
+using CoreWCF.Channels;
 using CoreWCF.Configuration;
 using CoreWCF.Description;
 using HealthChecks.UI.Client;
@@ -241,7 +242,7 @@ try {
     // ----------------------------------------------------------------------
     // CoreWCF setup
     // ----------------------------------------------------------------------
-    app.UseServiceModel(builder => { builder.AddService<PataPawaPostPayService>(options => { options.DebugBehavior.IncludeExceptionDetailInFaults = true; }).AddServiceEndpoint<PataPawaPostPayService, IPataPawaPostPayService>(new BasicHttpBinding(), "/PataPawaPostPayService/basichttp"); });
+    app.UseServiceModel(builder => { builder.AddService<PataPawaPostPayService>(options => { options.DebugBehavior.IncludeExceptionDetailInFaults = true; }).AddServiceEndpoint<PataPawaPostPayService, IPataPawaPostPayService>(new BasicHttpBinding(httpsEnabled ? BasicHttpSecurityMode.Transport : BasicHttpSecurityMode.None), "/PataPawaPostPayService/basichttp"); });
 
     ServiceMetadataBehavior metadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
     metadataBehavior.HttpGetEnabled = !httpsEnabled;
