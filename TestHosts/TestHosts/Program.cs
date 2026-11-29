@@ -78,14 +78,20 @@ try {
     // ----------------------------------------------------------------------
     // Configure Kestrel
     // ----------------------------------------------------------------------
-    Boolean httpsEnabled = builder.Configuration.GetValue<Boolean>("ServiceOptions:Https:Enabled");
-    builder.WebHost.ConfigureKestrel(options => {
+    //builder.WebHost.ConfigureKestrel(options => {
+    //    options.AllowSynchronousIO = true;
+    //    if (httpsEnabled)
+    //        options.Configure(builder.Configuration.GetSection("Kestrel"));
+    //});
+    //if (httpsEnabled)
+    //    builder.WebHost.ConfigureTransactionProcessingHttps();
+
+    builder.WebHost.ConfigureTransactionProcessingHttps();
+    builder.WebHost.ConfigureKestrel(options =>
+    {
         options.AllowSynchronousIO = true;
-        if (httpsEnabled)
-            options.Configure(builder.Configuration.GetSection("Kestrel"));
+        options.ListenAnyIP(9000, listenOptions => listenOptions.UseHttps());
     });
-    if (httpsEnabled)
-        builder.WebHost.ConfigureTransactionProcessingHttps();
 
     // ----------------------------------------------------------------------
     // Configure Sentry
@@ -242,11 +248,11 @@ try {
     // ----------------------------------------------------------------------
     // CoreWCF setup
     // ----------------------------------------------------------------------
-    app.UseServiceModel(builder => { builder.AddService<PataPawaPostPayService>(options => { options.DebugBehavior.IncludeExceptionDetailInFaults = true; }).AddServiceEndpoint<PataPawaPostPayService, IPataPawaPostPayService>(new BasicHttpBinding(httpsEnabled ? BasicHttpSecurityMode.Transport : BasicHttpSecurityMode.None), "/PataPawaPostPayService/basichttp"); });
+    app.UseServiceModel(builder => { builder.AddService<PataPawaPostPayService>(options => { options.DebugBehavior.IncludeExceptionDetailInFaults = true; }).AddServiceEndpoint<PataPawaPostPayService, IPataPawaPostPayService>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), "/PataPawaPostPayService/basichttp"); });
 
     ServiceMetadataBehavior metadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
-    metadataBehavior.HttpGetEnabled = !httpsEnabled;
-    metadataBehavior.HttpsGetEnabled = httpsEnabled;
+    metadataBehavior.HttpGetEnabled = true;
+    metadataBehavior.HttpsGetEnabled = true;
     
     // ----------------------------------------------------------------------
     // Start the application
