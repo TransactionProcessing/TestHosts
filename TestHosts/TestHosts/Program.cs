@@ -251,7 +251,6 @@ try {
     app.UseServiceModel(builder => { builder.AddService<PataPawaPostPayService>(options => { options.DebugBehavior.IncludeExceptionDetailInFaults = true; }).AddServiceEndpoint<PataPawaPostPayService, IPataPawaPostPayService>(new BasicHttpBinding(BasicHttpSecurityMode.Transport), "/PataPawaPostPayService/basichttp"); });
 
     ServiceMetadataBehavior metadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
-    metadataBehavior.HttpGetEnabled = true;
     metadataBehavior.HttpsGetEnabled = true;
     
     // ----------------------------------------------------------------------
@@ -262,6 +261,7 @@ try {
     TransactionProcessing.Shared.Logger.Logger.LogWarning("Application started successfully");
 }
 catch (Exception ex) {
+    Console.WriteLine(ex);
     TransactionProcessing.Shared.Logger.Logger.LogError("Application stopped due to exception", ex);
     throw;
 }
