@@ -1,7 +1,9 @@
-﻿namespace TestHosts.Controllers
+namespace TestHosts.Controllers
 {
     using Database.TestBank;
     using DataTransferObjects.TestBank;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
     using TransactionProcessing.Shared.EntityFramework;
@@ -21,6 +23,7 @@
     public class TestBankController : ControllerBase
     {
         private readonly IDbContextResolver<TestBankContext> ContextResolver;
+        private readonly IWebHostEnvironment Environment;
 
         #region Fields
 
@@ -29,8 +32,9 @@
 
         #region Constructors
 
-        public TestBankController(IDbContextResolver<TestBankContext> contextResolver) {
+        public TestBankController(IDbContextResolver<TestBankContext> contextResolver, IWebHostEnvironment environment) {
             this.ContextResolver = contextResolver;
+            this.Environment = environment;
         }
 
         #endregion
@@ -112,10 +116,16 @@
                         HostIdentifier = host.HostIdentifier
                     };
 
-                    HttpClient client = new();
-                    HttpRequestMessage requestMessage = new HttpRequestMessage(HttpMethod.Post, host.CallbackUri);
+                    HttpClientHandler handler = new();
+                    if (this.Environment.IsEnvironment("IntegrationTest"))
+                    {
+                        handler.ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+                    }
+
+                    using HttpClient client = new(handler);
+                    using HttpRequestMessage requestMessage = new HttpRequestMessage(HttpMethod.Post, host.CallbackUri);
                     requestMessage.Content = new StringContent(JsonConvert.SerializeObject(depositDto), Encoding.UTF8, "application/json");
-                    HttpResponseMessage response = await client.SendAsync(requestMessage, cancellationToken);
+                    using HttpResponseMessage response = await client.SendAsync(requestMessage, cancellationToken);
                     if (response.IsSuccessStatusCode) {
                         deposit.SentToHost = true;
                         await resolvedContext.Context.SaveChangesAsync(cancellationToken);
