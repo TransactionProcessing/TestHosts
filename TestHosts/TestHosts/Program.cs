@@ -32,6 +32,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using HealthMonitoring.Client;
+using System.Net.Http;
 using TestHosts;
 using TestHosts.AgencyBanking.Database;
 using TestHosts.AgencyBanking.Endpoints;
@@ -42,6 +43,7 @@ using TestHosts.Database.TestBank;
 using TestHosts.Endpoints;
 using TestHosts.SoapServices;
 using TransactionProcessing.CertificateDefaults;
+using TransactionProcessing.ConfigurationService;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
@@ -54,19 +56,35 @@ try {
     // Load custom hosting configuration (your existing hosting.json setup)
     // ----------------------------------------------------------------------
     FileInfo fi = new FileInfo(System.Reflection.Assembly.GetExecutingAssembly().Location);
-    builder.Configuration.SetBasePath(fi.Directory!.FullName)
-        .AddJsonFile("hosting.json", optional: false, reloadOnChange: true)
-        .AddJsonFile("hosting.development.json", optional: true, reloadOnChange: true)
-        .AddJsonFile("/home/txnproc/config/appsettings.json", true, true)
-        .AddJsonFile($"/home/txnproc/config/appsettings.{builder.Environment.EnvironmentName}.json", optional: true)
-        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-        .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
-        .AddJsonFile($"/home/txnproc/config/appsettings.local.json", optional: true)
-        .AddEnvironmentVariables()
-        .AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["HealthMonitoring:Service:Version"] = Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0"
+    bool isIntegrationTest = builder.Environment.IsEnvironment("IntegrationTest");
+    // Now get the values from the config
+    IReadOnlySet<IConfigurationProvider> trackedProviders = builder.Configuration.TrackConfigurationProviders(configuration =>
+    {
+        configuration.AddConfigurationService(options => {
+            string? configServiceUrl = Environment.GetEnvironmentVariable("CONFIG_SERVICE_URL");
+            string baseAddress = string.IsNullOrWhiteSpace(configServiceUrl)
+                ? configuration["ConfigurationHost:BaseAddress"]!
+                : configServiceUrl;
+            options.BaseAddress = new Uri(baseAddress);
+            options.ServiceId = configuration["ConfigurationHost:ServiceId"]!;
+            options.ApiKey = configuration["ConfigurationHost:ApiKey"]!;
+
+            if (isIntegrationTest) {
+                options.HttpClient = new HttpClient(new HttpClientHandler {
+                                                                              ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+                                                                          });
+            }
         });
+
+        configuration.AddInMemoryCollection(new Dictionary<string, string?> {
+                                                                                ["HealthMonitoring:Service:Version"] =
+                                                                                    Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0.0"
+                                                                            });
+
+        // Add any other sources you want the endpoint to include here.
+
+    });
+    builder.Configuration.AddEnvironmentVariables();
 
     ConfigurationReader.Initialise(builder.Configuration);
     // ----------------------------------------------------------------------
@@ -74,17 +92,6 @@ try {
     // ----------------------------------------------------------------------
     if (WindowsServiceHelpers.IsWindowsService())
         builder.Host.UseWindowsService();
-
-    // ----------------------------------------------------------------------
-    // Configure Kestrel
-    // ----------------------------------------------------------------------
-    //builder.WebHost.ConfigureKestrel(options => {
-    //    options.AllowSynchronousIO = true;
-    //    if (httpsEnabled)
-    //        options.Configure(builder.Configuration.GetSection("Kestrel"));
-    //});
-    //if (httpsEnabled)
-    //    builder.WebHost.ConfigureTransactionProcessingHttps();
 
     builder.WebHost.ConfigureTransactionProcessingHttps();
     builder.WebHost.ConfigureKestrel(options =>
@@ -241,6 +248,8 @@ try {
     app.MapAgencyBankingAuthenticationEndpoints();
     app.MapAgencyBankingTransactionEndpoints();
 
+
+    app.MapConfigurationEndpoint(trackedProviders);
     app.MapHealthChecks("health", new HealthCheckOptions { Predicate = _ => true, ResponseWriter = TransactionProcessing.Shared.HealthChecks.HealthCheckMiddleware.WriteResponse });
 
     app.MapHealthChecks("healthui", new HealthCheckOptions { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse });

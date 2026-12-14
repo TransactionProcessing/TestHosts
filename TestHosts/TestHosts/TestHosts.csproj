@@ -29,6 +29,7 @@
     <PackageReference Include="NuGet.Packaging" />
     <PackageReference Include="NuGet.Protocol" />
     <PackageReference Include="Sentry.AspNetCore" />
+    <PackageReference Include="TransactionProcessing.ConfigurationService" />
     <PackageReference Include="TransactionProcessing.Shared" />
     <PackageReference Include="TransactionProcessing.CertificateDefaults" />
     <PackageReference Include="TransactionProcessing.Shared.Logger" />
@@ -63,9 +64,6 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Update="appsettings.development.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Update="appsettings.preproduction.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Update="appsettings.staging.json">
