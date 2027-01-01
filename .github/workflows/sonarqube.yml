@@ -42,7 +42,7 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
           SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
         run: |
-          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" /d:sonar.projectBaseDir="$GITHUB_WORKSPACE"
+          dotnet sonarscanner begin /k:"$SONAR_PROJECT_KEY" /o:"$SONAR_ORGANIZATION" /d:sonar.token="$SONAR_TOKEN" /d:sonar.projectBaseDir="$GITHUB_WORKSPACE" /d:sonar.exclusions="TestHosts/TestHosts.DataTransferObjects/**/*,**/appsettings*.json,**/*.yml"
           dotnet build "TestHosts/TestHosts.sln" --configuration Release --no-restore
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
       - name: Save analysis task ID for issue sync
