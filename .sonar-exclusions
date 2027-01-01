@@ -1,0 +1,16 @@
+**/Migrations/**
+**/migrations/**
+**/*Tests*/**
+**/*Testing*/**
+**/*tests*/**
+**/*testing*/**
+**/*.css
+**/coverage/**
+**/DataTransferObjects/**
+**/*.DataTransferObjects/**
+**/Models/**
+**/*.Models/**
+**/*.yml
+**/*.yaml
+**/appsettings*.json
+TestHosts/TestHosts.DataTransferObjects/**/*
